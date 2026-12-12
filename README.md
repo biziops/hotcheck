@@ -43,3 +43,26 @@ operator's measurements or refinement of the HTTP or Go implementation.
 See [the Identity subscription](https://github.com/biziops/identity-gitops/tree/main/operations/subscription)
 for the customer adapter. This implementation supports a bounded workflow
 subset. It is not a general Arazzo interpreter.
+
+## Native service profiles
+
+The live executable in cmd/live has an independent entry for identity,
+billing and bifurcate. The trusted local operator passes one header, waits for
+the selected plan, then provides ordinary disposable credentials on stdin.
+Only the anonymous denial probe can be reused. The stateful chain runs on
+every promotion and forced verification. The latency budget applies to the
+native chain. A missing cleanup acknowledgment or exceeded budget produces no
+receipt. The operator owns PostgreSQL persistence, compensation and rollback.
+
+The session workflow binds grant, user and global logout to a stable subject.
+Financial profiles require a pinned Arazzo digest, service-specific steps,
+an OpenAPI route, typed JSON, two pre-funded internal wallets in the HOTCHECK
+denomination and an independent ordinary observer. The customer operator
+must guarantee the funding boundary and retire the synthetic positions.
+Physical resource observations are never fabricated. The Go worker never
+receives a privileged database or identity credential.
+
+Run the linked product contract tests with the Identity GitOps checkout:
+```sh
+HOTCHECK_SESSION_FIXTURE="$IDENTITY_GITOPS/hotcheck" HOTCHECK_FINANCIAL_FIXTURE="$IDENTITY_GITOPS" go test -race ./native
+```
