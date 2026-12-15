@@ -82,3 +82,35 @@ The library entry point `native.RunLifecycle` defines five fresh checks. Supply 
 The separate `examples/identity.mjs` smoke adapter uses a customer-supplied authenticated MCP call function returning structured content. Use an isolated administration session and a fresh hc-prefixed random identifier. It creates an unverified example.invalid account, sends no invitations and does not set credentials. Archive and membership removal return suspended status. Never reuse an ID after a lost response. This example does not verify self-service signup, a second identity or revocation of an active login.
 
 Run `node --test examples/identity.test.mjs` for offline cases and `go test ./...` for the runner.
+
+## API-only checks
+
+Build with `go build -trimpath -o hotcheck-public ./cmd/public`. Provide a fresh random
+`HOTCHECK_KEY` of at least 32 bytes through the service environment. Use
+`HOTCHECK_IDENTITY_API_KEY` only when the configured identity authority requires it.
+The listener binds to 127.0.0.1:17843. GET /openapi.json describes every POST.
+For use beyond loopback, terminate TLS and authenticate operators before routing
+to this listener. Disable body and header logging. Do not publish the listener directly.
+
+Send application/json and X-Hotcheck-Key. Where indicated, supply an independently
+issued Authorization Bearer for the exact resource. The runner does not persist or
+return bearer credentials. One tenant check cannot substitute for three guest sessions.
+Route names below are relative to /v1/.
+
+| Route | Resource authorization and result |
+| --- | --- |
+| discovery | No user bearer. Check Pillars and OAuth discovery, Commerce OpenAPI and two explicit anonymous denials. |
+| probe-job | Re8ch OAuth. Preview by default. With confirm=true, run the same five public probes as a fixed, metered tenant Job, without an API token in the workload. Results require matching identity, image, command and Complete status. The Job has a 210 second active deadline, zero retries and 180 second cleanup TTL. Reconcile by returned name if uncertain. |
+| preview | Re8ch OAuth. Dry-run a 1 GiB volume, a Job, a managed HTTPS exposure and a finite Cube plan. No resource is created. The plan is not a permanent Sandbox. |
+| runtime | Re8ch OAuth. Require the exact UID and tenant of a running, Ready service instance. No mailbox needed. No guest login claim. |
+| directory | Re8ch OAuth. Check the current organization and optional exact agentRef. Only counts and match status are returned. |
+| signup, verify, login | Test-owned mailbox only. Signup returns the pending userId after unconfirmed denial. Supply the delivered OTP separately for verify. Verify and login close created sessions and check rejection of old refresh tokens. The account persists. Reconcile by UID before cleanup. |
+| context, select | Identity bearer. Check the expected UID and tenant. Select with confirm=true changes the active organization account-wide. |
+| admin-check | Dedicated platform-admin OAuth session and confirm=true. Create, update, verify and clean up an isolated user, organization and membership. No confirmation override. |
+| custody | Optional existing one-time-link integration. Supply separate tenant and human admin OAuth sessions via Authorization and X-Admin-Token. Requires a mailbox binding in this provider. Request a plan, then reuse the original key and exact planHash with apply=true and confirm=true. A sealed receipt does not establish that a guest process started. |
+| catalog | Commerce bearer. Check authenticated MCP discovery and separately report whether register is advertised. For actual registration and cached-call denial, use the independent AgentTown handoff runner. |
+
+A successful HTTP response proves only the stated operation. Creation of a UID
+without email, a guest process launch and mailbox delivery need independent upstream
+evidence. No SSH, container exec, database connection, browser cookie or operator
+impersonation is used. Never retry uncertain mutations blindly.
