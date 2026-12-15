@@ -15,6 +15,9 @@ type LifecycleStep func(context.Context, string) error
 type lifecycle struct{ steps, cleanup []string }
 
 var lifecycles = map[string]lifecycle{
+	"signup": {
+		[]string{"signup.absent", "signup.request_challenge", "signup.unconfirmed_login_denied", "signup.receive_mailbox_otp", "signup.confirm_same_subject", "signup.close_confirmation_session", "signup.password_login", "signup.verify_subject", "signup.logout", "signup.refresh_denied"},
+		[]string{"signup.reconcile_owned", "signup.close_owned_sessions", "signup.delete_owned", "signup.verify_deleted"}},
 	"account": {
 		[]string{"account.absent", "account.create_unverified", "account.read_id", "account.update_display", "account.verify_display", "account.foreign_denied"},
 		[]string{"account.delete_owned", "account.verify_deleted"}},
@@ -22,7 +25,7 @@ var lifecycles = map[string]lifecycle{
 		[]string{"org.absent", "org.create", "org.read_id", "org.rename", "org.verify_name", "member.add", "member.verify", "member.change_role", "member.verify_role", "org.foreign_denied"},
 		[]string{"member.remove_owned", "member.verify_absent", "org.archive_owned", "org.verify_archived"}},
 	"tool": {
-		[]string{"tool.absent", "tool.submit_revision", "tool.request_registration", "tool.approve", "tool.activate", "tool.discover", "tool.call", "tool.foreign_denied", "tool.update_revision", "tool.verify_new_call"},
+		[]string{"tool.absent", "tool.submit_revision", "tool.request_registration", "tool.validate", "tool.self_approval_denied", "tool.approve", "tool.publish", "tool.activate", "tool.verify_status", "tool.discover", "tool.call", "tool.foreign_denied", "tool.update_revision", "tool.verify_new_call"},
 		[]string{"tool.withdraw_owned", "tool.verify_absent", "tool.cached_call_denied"}},
 	"endpoint": {
 		[]string{"endpoint.absent", "endpoint.preview", "endpoint.create", "endpoint.verify_https", "endpoint.foreign_denied", "endpoint.preview_update", "endpoint.update_if_current", "endpoint.verify_new_path", "endpoint.verify_old_path_absent"},

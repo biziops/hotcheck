@@ -69,13 +69,14 @@ HOTCHECK_SESSION_FIXTURE="$IDENTITY_GITOPS/hotcheck" HOTCHECK_FINANCIAL_FIXTURE=
 
 ## Public lifecycle checks
 
-The library entry point `native.RunLifecycle` defines four fresh checks. Supply an authenticated adapter that verifies the actual result of each named step and returns an error for unsupported operations. The runner executes cleanup even after cancellation. Cleanup must be idempotent and conditional on ownership. A failed or ambiguous write requires reconciliation by the operator. Do not issue an execution receipt from a smoke test.
+The library entry point `native.RunLifecycle` defines five fresh checks. Supply an authenticated adapter that verifies the actual result of each named step and returns an error for unsupported operations. The runner executes cleanup even after cancellation. Cleanup must be idempotent and conditional on ownership. A failed or ambiguous write requires reconciliation by the operator. Do not issue an execution receipt from a smoke test.
 
 | Kind | Readback and cleanup |
 | --- | --- |
+| signup | Register from a fresh test mailbox, reject unconfirmed login, consume the actual mailbox challenge, verify the same subject at password login and reject refresh after logout. Reconcile and remove only the owned test account. |
 | account | Create an unverified disposable account, update its name, verify the same ID, check foreign denial and soft deletion. |
 | organization | Create and rename a run-owned organization, change a disposable member's role, verify isolation, remove the member and archive the organization. |
-| tool | Submit and approve an immutable revision, discover and invoke it, check foreign denial, update behavior, withdraw and reject cached calls. |
+| tool | Submit and validate an immutable revision, reject self-approval, independently approve and publish, discover and invoke it, check foreign denial, update behavior, withdraw and reject cached calls. |
 | endpoint | Preview, create, check TLS and application content, narrow the path with a revision guard, verify the former path is absent, delete and compare the baseline. |
 
 The separate `examples/identity.mjs` smoke adapter uses a customer-supplied authenticated MCP call function returning structured content. Use an isolated administration session and a fresh hc-prefixed random identifier. It creates an unverified example.invalid account, sends no invitations and does not set credentials. Archive and membership removal return suspended status. Never reuse an ID after a lost response. This example does not verify self-service signup, a second identity or revocation of an active login.
