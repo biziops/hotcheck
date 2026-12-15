@@ -1,0 +1,55 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": ""
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "template": {
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "probe",
+            "image": "node:22-bookworm-slim@sha256:d20a7b8b4184bf74fe77499b5460a3d69e582bc733d50287e40c3fe791764851",
+            "command": [
+              "node",
+              "-e",
+              "const targets=[\n['https://pillars.service.re8ch.com/openapi.json',200,x=>JSON.parse(x)['x-pillars'].publisher.endpoint==='https://tools.service.re8ch.com/tenant-plugin/mcp'],\n['https://tools.service.re8ch.com/.well-known/oauth-protected-resource/tenant-plugin/mcp',200,x=>JSON.parse(x).resource==='https://tools.service.re8ch.com/tenant-plugin/mcp'],\n['https://api.re8ch.com/commerce/v1/openapi.yaml',200,x=>x.includes('bifurcate_catalog_action')&&x.includes('bifurcate_catalog_mcp')],\n...['tools','mcp'].map(n=>['https://api.re8ch.com/commerce/v1/catalog/'+n,401,x=>JSON.parse(x).error==='bearer_required'])];\nPromise.all(targets.map(async ([url,code,test],i)=>{try{let r=await fetch(url,{signal:AbortSignal.timeout(18000),redirect:'error',...code===401?{method:'POST',body:'{}',headers:{'Content-Type':'application/json'}}:{}});return [i,r.status,r.status===code&&test(await r.text())]}catch{return [i,0,false]}})).then(rows=>{let out=JSON.stringify(rows);console.log(out);try{require('fs').writeFileSync('/dev/termination-log',out)}catch{}if(rows.some(r=>!r[2]))process.exitCode=1})"
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "10m",
+                "memory": "32Mi"
+              },
+              "limits": {
+                "cpu": "250m",
+                "memory": "128Mi"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
+          }
+        ],
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          },
+          "runAsNonRoot": true,
+          "runAsUser": 1000
+        }
+      }
+    },
+    "ttlSecondsAfterFinished": 180,
+    "activeDeadlineSeconds": 210
+  }
+}
